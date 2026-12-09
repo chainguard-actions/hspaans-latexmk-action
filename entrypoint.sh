@@ -2,7 +2,7 @@
 
 set -e
 
-command_string="latexmk"
+cmd=(latexmk)
 
 if [[ -f "latexmkrc" || -f ".latexmkrc" ]]
 then
@@ -10,7 +10,7 @@ then
 else
 	case "$ACTION_FORMAT" in
 		pdf)
-			command_string="$command_string -pdf"
+			cmd+=(-pdf)
 		;;
 		*)
 			echo "Invalid input for action argument: format (must be pdf)"
@@ -20,7 +20,10 @@ else
 
 	if [ -n "$ACTION_OPTIONS" ]
 	then
-		for option in $ACTION_OPTIONS
+		# Same whitespace split and glob as upstream's unquoted $ACTION_OPTIONS
+		# shellcheck disable=SC2086
+		options=($ACTION_OPTIONS)
+		for option in "${options[@]}"
 		do
 			case "$option" in
 				-pdf)
@@ -33,7 +36,7 @@ else
 					continue
 					;;
 				*)
-					command_string="$command_string $option"
+					cmd+=("$option")
 					;;
 			esac
 		done
@@ -42,8 +45,8 @@ fi
 
 if [ -n "$ACTION_FILENAME" ]
 then
-	command_string="$command_string $ACTION_FILENAME"
+	cmd+=("$ACTION_FILENAME")
 fi
 
-echo "Command: $command_string"
-eval "$command_string"
+echo "Command: ${cmd[*]}"
+"${cmd[@]}"
